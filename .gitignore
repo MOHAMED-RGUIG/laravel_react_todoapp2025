@@ -1,0 +1,43 @@
+#logs
+*.log
+
+#os files 
+.DS_Store
+Thumbs.db
+
+#environement files
+.env
+#ignore .env.production, .env.local, etc.
+.env.* 
+# !.env.example # garder l'exemple si tu veux partager la config
+
+# Laravel
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+/bootstrap/cache/*
+/public/storage
+/storage/framework/*
+/storage/logs/
+/storage/*.key
+/storage/pail
+/vendor
+/node_modules
+
+# Frontend build
+/public/build
+/public/hot
+
+# Laravel tools
+/.idea
+/.vscode
+/.nova
+/.fleet
+/.zed
+Homestead.json
+Homestead.yaml
+/auth.json
+
+# Tailwind / Vite
+*.tsbuildinfo
+*.tgz
