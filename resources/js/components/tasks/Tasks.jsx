@@ -4,14 +4,15 @@ import {React,useEffect,useState} from "react";
 export default function Home() {
     const [tasks,setTasks] = useState([]);
     const [categories,setCategories] = useState([]);
+    const [page,setPage] = useState(1) ;
 
     useEffect(()=>{
       fetchTasks();
-    },[])
+    },[page])
 
     const fetchTasks = async () => {
       try {
-            const response = await axios.get('/api/tasks');
+            const response = await axios.get(`/api/tasks?page=${page}`);
             console.log(response.data);
             setTasks(response.data);
             console.log(tasks);
@@ -19,6 +20,27 @@ export default function Home() {
         console.log(error);
       }
     }
+    const fetchNextPrevTasks = (link) => {
+      const url = new URL(link);
+      setPage(url.searchParams.get('page'));
+  }
+    
+    const renderPagination = () => (
+      <ul className="flex space-x-1 pagination w-64 mx-auto mb-4">
+        { tasks.links?.map((link,index)=>(
+           <li key={index} className={ ` min-w-9 rounded-md py-2 px-3.5 border text-center text-sm transition-all shadow-md 
+           cursor-pointer ml-2
+           ${
+            link.active
+              ? "bg-blue-600 text-white" // active state
+              : "bg-white text-gray-700 hover:bg-slate-700 hover:text-blue-600" // default state
+          }`}>
+             <a  onClick={()=> fetchNextPrevTasks(link.url)} >
+              {link.label.replace('&laquo;', '').replace('&raquo;', '')} </a>
+            </li>)) 
+        }
+    </ul>
+    );
     const checkIfTaskIsDone = (done) => (
       done ? 
           (
@@ -29,12 +51,13 @@ export default function Home() {
             <span className="bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">To do</span>
           )
   )
+
+
     return (
         <div className="container mx-auto px-4">
         <div className="pt-5 flex justify-center">
           <div className="w-full">
             <h1 className="text-black-600 text-2xl font-bold pt-6 text-center">My Tasks </h1>
-
 <div className='mt-5 mb-5'> 
 {/**add loop pour les tasks */}
 {
@@ -95,9 +118,14 @@ tasks.data?.map(task=>(
   }
 {/**add loop pour les tasks */}
   </div>
-
-
-
+  <div className='flex'>
+    <div className='p-2'>
+        Show {tasks.from || 0} to {tasks.to  || 0 } from {tasks.total} results.
+    </div>
+    <div className='justify-center mx-auto'>
+    {renderPagination()}
+  </div>
+  </div>
           </div>
         </div>
       </div>
