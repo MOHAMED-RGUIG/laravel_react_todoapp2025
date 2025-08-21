@@ -1,21 +1,32 @@
 import axios from 'axios';
 import {React,useEffect,useState} from "react";
+import useCategories from '../../custom/useCategories'
 
 export default function Home() {
     const [tasks,setTasks] = useState([]);
     const [categories,setCategories] = useState([]);
     const [page,setPage] = useState(1) ;
-
+    const [catId, setCatId] = useState(null);
     useEffect(()=>{
+      if(!categories.length){
+        fetchCategories();
+      }
+      if(!tasks.length){
       fetchTasks();
-    },[page])
+       }
+    },[page, catId])
 
     const fetchTasks = async () => {
       try {
-            const response = await axios.get(`/api/tasks?page=${page}`);
-            console.log(response.data);
-            setTasks(response.data);
-            console.log(tasks);
+        if(catId){
+          const response = await axios.get(`/api/category/${catId}/tasks?page=${page}`);
+          setTasks(response.data);
+        }else{
+          const response = await axios.get(`/api/tasks?page=${page}`);
+          setTasks(response.data);
+    
+        }
+          
       }catch(error){
         console.log(error);
       }
@@ -24,7 +35,13 @@ export default function Home() {
       const url = new URL(link);
       setPage(url.searchParams.get('page'));
   }
-    
+  
+  const fetchCategories = async () =>
+  {
+      const fetchedCategories = await useCategories();
+      setCategories(fetchedCategories);
+  }
+
     const renderPagination = () => (
       <ul className="flex space-x-1 pagination w-64 mx-auto mb-4">
         { tasks.links?.map((link,index)=>(
@@ -127,7 +144,60 @@ tasks.data?.map(task=>(
   </div>
   </div>
           </div>
+          <div className="w-full md:w-1/4 p-4 mt-5">
+  <div className="bg-white shadow-md rounded-md overflow-hidden mt-5">
+    <div className="bg-white text-center py-3">
+      <h5 className="text-lg font-semibold">Filter by category</h5>
+    </div>
+    <div className="p-4 space-y-3">
+      {/* Option All */}
+      <div className="flex items-center">
+        <input
+          type="radio"
+          name="category"
+          className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+          onChange={() => {
+    
+            setCatId(null);
+
+            setPage(1);
+            fetchTasks();
+          }}
+          checked={catId === null}
+        />
+        <label htmlFor="category" className="ml-2 text-gray-700 cursor-pointer">
+          All
+        </label>
+      </div>
+
+      {/* Categories */}
+      {categories?.map((category) => (
+  <div className="flex items-center" key={category.id}>
+    <input
+      type="radio"
+      name="category"
+      value={category.id}
+      id={category.id}
+      className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+      onChange={(event) => {
+
+
+        setPage(1);
+        setCatId(Number(event.target.value)); // <-- convertir en number
+      }}
+      checked={catId === category.id} // maintenant la comparaison fonctionne
+    />
+    <label htmlFor={category.id} className="ml-2 text-gray-700 cursor-pointer">
+      {category.name}
+    </label>
+  </div>
+))}
+    </div>
+  </div>
+</div>
         </div>
+
+
       </div>
       
     )

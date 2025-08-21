@@ -15,6 +15,7 @@ Route::get('/test', function () {
 });
 
 Route::get('tasks', [TaskController::class,'index']);
+Route::get('categories', [CategoryController::class,'index']);
 Route::apiResource('tasks', TaskController::class);
 Route::apiResource('categories', CategoryController::class);
 Route::get('category/{category}/tasks',[TaskController::class, 'getTasksByCategory']);
